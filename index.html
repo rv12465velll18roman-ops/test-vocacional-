@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Test Vocacional Interactivo — Recomienda Profesiones</title>
+<meta name="description" content="Aplicación web educativa: test vocacional que recomienda profesiones según intereses, habilidades, personalidad y preferencias laborales.">
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --accent:#0b63d1;
+    --accent-2:#0ea5e9;
+    --muted:#55607a;
+    --text:#0b1220;
+    --good:#16a34a;
+    --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg,#f0f4ff, #f6f7fb);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:white;
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  header h1{ margin:0; font-size:18px; letter-spacing:.2px }
+  header p{ margin:0; opacity:.95; font-size:13px }
+  .container{ max-width:1100px; margin:22px auto; padding:0 16px; }
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    padding:18px;
+    box-shadow:0 10px 30px rgba(11,18,32,0.06);
+    margin-bottom:18px;
+  }
+
+  /* layout */
+  .cols{ display:grid; grid-template-columns: 1fr 360px; gap:18px; align-items:start; }
+  @media (max-width:980px){ .cols{ grid-template-columns:1fr; } }
+
+  /* Home */
+  .hero{ display:flex; gap:18px; align-items:center; }
+  .hero .left{ flex:1 }
+  .hero h2{ margin:0 0 8px 0 }
+  .hero p{ margin:0; color:var(--muted) }
+
+  button.primary{
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    border:none; color:white; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700;
+  }
+  button.ghost{ background:transparent; border:1px solid rgba(11,18,32,0.06); padding:8px 10px; border-radius:8px; cursor:pointer; }
+
+  /* Progress & question */
+  .progress{ height:10px; background:#e6eef9; border-radius:999px; overflow:hidden; }
+  .progress > i{ display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); width:0%; transition:width .45s ease; }
+
+  .question{ margin-top:14px; font-size:16px; font-weight:600; }
+  .q-sub{ color:var(--muted); font-size:13px; margin-top:6px }
+
+  .options{ margin-top:12px; display:grid; gap:10px; }
+  .option{ display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; background:#f7fbff; cursor:pointer; border:1px solid rgba(11,18,32,0.03); }
+  .option input{ transform:scale(1.05) }
+
+  .small{ font-size:13px; color:var(--muted) }
+
+  /* Results */
+  .result-grid{ display:grid; grid-template-columns: 1fr 320px; gap:18px; }
+  @media (max-width:980px){ .result-grid{ grid-template-columns:1fr } }
+
+  .career{
+    border-left:6px solid var(--accent);
+    padding:12px 14px;
+    border-radius:8px;
+    background:linear-gradient(180deg,#ffffff,#fbfdff);
+  }
+  .career h4{ margin:0 0 6px 0 }
+  .badge{ display:inline-block; padding:6px 8px; background:#eef8ff; border-radius:999px; color:var(--accent); font-weight:700; font-size:13px }
+
+  footer{ text-align:center; color:var(--muted); font-size:13px; padding:18px 0; }
+
+  /* Utility */
+  .muted{ color:var(--muted) }
+  .center{ text-align:center }
+  .flex{ display:flex; gap:8px; align-items:center }
+  textarea{ width:100%; padding:8px; border-radius:8px; border:1px solid #e6eef9 }
+  .inline{ display:inline-block }
+
+  /* responsive nice */
+  .tocard{ display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Test Vocacional Interactivo</h1>
+    <p>Determina áreas profesionales recomendadas según tus respuestas</p>
+  </div>
+  <div style="text-align:right">
+    <p style="margin:0;font-weight:700">Proyecto Académico</p>
+    <p style="margin:0;font-size:12px;color:rgba(255,255,255,0.9)">HTML • CSS • JavaScript</p>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Pantalla de inicio -->
+  <section id="home" class="card">
+    <div class="hero">
+      <div class="left">
+        <h2>Bienvenido al Test Vocacional</h2>
+        <p class="muted">Responde con sinceridad. El test evalúa tus intereses, habilidades, afinidades académicas, rasgos de personalidad y preferencias laborales para sugerir profesiones adecuadas.</p>
+        <ol style="margin-top:8px;color:var(--muted);font-size:13px">
+          <li>Duración aproximada: 6–10 minutos</li>
+          <li>Responde según lo que prefieres y se te hace natural</li>
+          <li>Las recomendaciones son orientativas</li>
+        </ol>
+        <div style="margin-top:12px">
+          <button class="primary" onclick="startTest()">Comenzar test</button>
+          <button class="ghost" onclick="loadSample()">Cargar ejemplo</button>
+        </div>
+      </div>
+      <div class="right" style="width:320px">
+        <img src="" alt="" style="width:100%;height:160px;background:linear-gradient(180deg,#fff,#eef5ff);border-radius:10px;display:block;object-fit:cover">
+      </div>
+    </div>
+  </section>
+
+  <!-- Test -->
+  <section id="test" class="card" style="display:none">
+    <div class="tocard">
+      <div>
+        <h3 id="sectionTitle">Sección</h3>
+        <div class="small muted" id="sectionDesc">Descripción de la sección</div>
+      </div>
+      <div style="min-width:220px">
+        <div class="small">Progreso</div>
+        <div class="progress" style="margin-top:8px"><i id="progBar"></i></div>
+        <div style="margin-top:8px" class="small muted">Pregunta <span id="qIndex">1</span> de <span id="qTotal">1</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="question" id="qText">Pregunta...</div>
+      <div class="q-sub" id="qHint">Subtexto o aclaración</div>
+
+      <div class="options" id="optionsArea"></div>
+
+      <div style="margin-top:14px; display:flex; gap:8px; justify-content:space-between; align-items:center">
+        <div class="small muted">Selecciona la opción que más se acerque a ti</div>
+        <div>
+          <button class="ghost" onclick="prevQuestion()" id="btnPrev" style="display:none">Anterior</button>
+          <button class="primary" onclick="nextQuestion()" id="btnNext">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resultados -->
+  <section id="results" class="card" style="display:none">
+    <h3>Resultados personalizados</h3>
+    <p class="muted">A continuación se muestran las profesiones recomendadas, una breve descripción, la justificación basada en tus respuestas y sugerencias académicas.</p>
+
+    <div style="margin-top:12px" class="result-grid">
+      <div>
+        <h4>Puntuación por áreas</h4>
+        <div id="scoresArea" class="card" style="padding:12px"></div>
+
+        <h4 style="margin-top:12px">Justificación</h4>
+        <div class="card" id="justificationArea" style="padding:12px"></div>
+
+        <div style="margin-top:12px; display:flex; gap:8px">
+          <button class="primary" onclick="saveResult()">Guardar resultado</button>
+          <button class="ghost" onclick="restart()">Reiniciar test</button>
+        </div>
+      </div>
+
+      <div>
+        <h4>Profesiones recomendadas</h4>
+        <div id="recommended" style="display:grid; gap:10px; margin-top:8px"></div>
+
+        <h4 style="margin-top:12px">Recomendaciones académicas</h4>
+        <div id="studySuggestions" class="card" style="padding:12px; margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guardados / historial -->
+  <section id="history" class="card">
+    <h4>Resultados guardados</h4>
+    <div id="historyArea" class="small muted">No hay resultados guardados.</div>
+  </section>
+</main>
+
+<footer>
+  <div>Hecho con propósito educativo • Test Vocacional Interactivo</div>
+</footer>
+
+<script>
+/* ===========================
+   Datos del cuestionario
+   =========================== */
+
+/*
+ Estructura:
+ sections: array of sections (title, desc, questions)
+ question: { id, text, hint, weights }
+ weights: mapping area -> weight scale where optionResponses map to numeric values 1..5
+ For simplicity: each question offers 5 options: "Nada / Poco / Regular / Bastante / Mucho"
+ The selected numeric value multiplies the weight for each area and accumulates to area scores.
+*/
+
+/* Areas profesionales que se evaluarán */
+const AREAS = [
+  'Ingeniería', 'Salud', 'Artes y Diseño', 'Ciencias', 'Tecnologías de la Información',
+  'Educación', 'Negocios y Administración', 'Derecho y Ciencias Sociales', 'Oficios Técnicos'
+];
+
+/* Breve catálogo de profesiones por área (para mostrar descripciones) */
+const CAREER_CATALOG = {
+  'Ingeniería': [
+    { title:'Ingeniero Civil', desc:'Diseña y supervisa infraestructuras como carreteras y edificios.' , studies:['Ingeniería Civil','Ingeniería Civil/Construcción']},
+    { title:'Ingeniero Industrial', desc:'Optimiza procesos productivos y sistemas organizacionales.' , studies:['Ingeniería Industrial','Ingeniería en Logística']}
+  ],
+  'Salud': [
+    { title:'Médico', desc:'Diagnostica y trata enfermedades; requiere estudios prolongados y práctica clínica.' , studies:['Medicina']},
+    { title:'Enfermería', desc:'Atiende pacientes y colabora en cuidados clínicos.' , studies:['Enfermería'] }
+  ],
+  'Artes y Diseño': [
+    { title:'Diseñador Gráfico', desc:'Crea identidades visuales, materiales publicitarios y contenido digital.' , studies:['Diseño Gráfico','Comunicación Visual']},
+    { title:'Arquitecto', desc:'Diseña espacios habitable y coordina proyectos de construcción.' , studies:['Arquitectura']}
+  ],
+  'Ciencias': [
+    { title:'Biólogo', desc:'Investiga procesos biológicos y contribuye al conocimiento científico.' , studies:['Biología']},
+    { title:'Físico', desc:'Estudia las leyes fundamentales de la naturaleza y aplica modelos matemáticos.' , studies:['Física'] }
+  ],
+  'Tecnologías de la Información': [
+    { title:'Ingeniero de Software', desc:'Desarrolla aplicaciones y sistemas informáticos.' , studies:['Ingeniería en Software','Ciencias de la Computación']},
+    { title:'Analista de Datos', desc:'Interpreta datos para apoyar decisiones empresariales.' , studies:['Ciencia de Datos','Estadística'] }
+  ],
+  'Educación': [
+    { title:'Profesor / Docente', desc:'Diseña procesos de enseñanza y acompaña el aprendizaje.' , studies:['Licenciatura en Educación','Pedagogía']},
+    { title:'Orientador Educativo', desc:'Asesora a estudiantes en decisiones académicas y vocacionales.' , studies:['Psicopedagogía','Orientación Educativa']}
+  ],
+  'Negocios y Administración': [
+    { title:'Administrador de Empresas', desc:'Gestiona recursos y estrategias organizacionales.' , studies:['Administración de Empresas','Negocios']},
+    { title:'Marketing / Mercadólogo', desc:'Elabora estrategias para posicionar productos y marcas.' , studies:['Marketing','Comunicación']}
+  ],
+  'Derecho y Ciencias Sociales': [
+    { title:'Abogado', desc:'Asesora jurídicamente y representa en procesos legales.' , studies:['Derecho']},
+    { title:'Trabajador Social', desc:'Interviene en problemáticas sociales y comunitarias.' , studies:['Trabajo Social']}
+  ],
+  'Oficios Técnicos': [
+    { title:'Técnico Electricista', desc:'Instala y mantiene sistemas eléctricos.' , studies:['Técnico en Electricidad','Formación Técnica']},
+    { title:'Técnico en Mantenimiento', desc:'Realiza mantenimiento preventivo y correctivo de maquinaria.' , studies:['Mecánica Industrial','Técnico']}
+  ]
+};
+
+/* Preguntas: cada pregunta tiene pesos por área. */
+const SECTIONS = [
+  {
+    title:'Intereses personales',
+    desc:'Elige cuánto te atrae o motiva cada enunciado.',
+    questions:[
+      { id:'q1', text:'Me interesa participar en proyectos que impliquen construir o diseñar objetos o infraestructuras (puentes, edificios, máquinas).', hint:'(Interés por lo práctico y constructivo)', weights:{'Ingeniería':2,'Oficios Técnicos':1,'Arquitectura':0,'Artes y Diseño':0,'Tecnologías de la Información':0,'Ciencias':0,'Salud':0,'Educación':0,'Negocios y Administración':0,'Derecho y Ciencias Sociales':0} },
+      { id:'q2', text:'Me siento atraído por el estudio de la salud, el bienestar humano y el trabajo con pacientes.', hint:'(Interés por cuidado y salud)', weights:{'Salud':2,'Educación':0,'Ciencias':1,'Tecnologías de la Información':0,'Ingeniería':0,'Negocios y Administración':0,'Artes y Diseño':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':0} },
+      { id:'q3', text:'Disfruto crear obras visuales, diseñar, dibujar o trabajar con proyectos estéticos.', hint:'(Interés artístico)', weights:{'Artes y Diseño':2,'Ingeniería':0,'Tecnologías de la Información':0,'Negocios y Administración':0,'Educación':0,'Ciencias':0,'Salud':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':0} },
+      { id:'q4', text:'Me apasiona resolver problemas lógicos, realizar experimentos o entender cómo funcionan las cosas a nivel teórico.', hint:'(Interés científico)', weights:{'Ciencias':2,'Ingeniería':1,'Tecnologías de la Información':1,'Salud':1,'Educación':0,'Negocios y Administración':0,'Artes y Diseño':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':0} }
+    ]
+  },
+  {
+    title:'Habilidades cognitivas y prácticas',
+    desc:'Valora tus habilidades según tu experiencia o confianza.',
+    questions:[
+      { id:'q5', text:'Tengo facilidad para realizar cálculos y entender conceptos matemáticos.', hint:'(Razonamiento cuantitativo)', weights:{'Ingeniería':2,'Ciencias':2,'Tecnologías de la Información':1,'Negocios y Administración':1,'Salud':0,'Artes y Diseño':0,'Educación':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':1} },
+      { id:'q6', text:'Me considero hábil en el uso de herramientas digitales y programación básica.', hint:'(Competencia en TI)', weights:{'Tecnologías de la Información':2,'Ingeniería':1,'Ciencias':1,'Negocios y Administración':1,'Artes y Diseño':1,'Salud':0,'Educación':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':0} },
+      { id:'q7', text:'Tengo destreza manual y me siento cómodo trabajando con herramientas y máquinas.', hint:'(Habilidades mecánicas/prácticas)', weights:{'Oficios Técnicos':2,'Ingeniería':1,'Artes y Diseño':1,'Salud':0,'Negocios y Administración':0,'Ciencias':0,'Tecnologías de la Información':0,'Educación':0,'Derecho y Ciencias Sociales':0} }
+    ]
+  },
+  {
+    title:'Afinidades académicas',
+    desc:'Indica tu preferencia por las materias o disciplinas.',
+    questions:[
+      { id:'q8', text:'Prefiero materias como física, álgebra y geometría.', hint:'(Afinidad por áreas exactas)', weights:{'Ingeniería':2,'Ciencias':2,'Tecnologías de la Información':1,'Negocios y Administración':0,'Artes y Diseño':0,'Salud':0,'Educación':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':1} },
+      { id:'q9', text:'Me atraen asignaturas relacionadas con literatura, historia, filosofía o ciencias sociales.', hint:'(Afinidad por humanidades)', weights:{'Derecho y Ciencias Sociales':2,'Educación':1,'Negocios y Administración':1,'Artes y Diseño':1,'Ciencias':0,'Tecnologías de la Información':0,'Salud':0,'Oficios Técnicos':0} },
+      { id:'q10', text:'Disfruto asignaturas prácticas como tecnología, talleres, dibujo técnico o computación.', hint:'(Afinidad práctica/técnica)', weights:{'Oficios Técnicos':2,'Tecnologías de la Información':1,'Ingeniería':1,'Artes y Diseño':1,'Negocios y Administración':0,'Ciencias':0,'Salud':0,'Educación':0,'Derecho y Ciencias Sociales':0} }
+    ]
+  },
+  {
+    title:'Rasgos de personalidad',
+    desc:'Marca el grado en que cada rasgo describe tu forma de ser.',
+    questions:[
+      { id:'q11', text:'Disfruto trabajar en equipo y colaborar con otras personas.', hint:'(Trabajo en equipo)', weights:{'Educación':1,'Negocios y Administración':1,'Salud':1,'Ingeniería':1,'Artes y Diseño':1,'Derecho y Ciencias Sociales':1,'Oficios Técnicos':1,'Tecnologías de la Información':0,'Ciencias':0} },
+      { id:'q12', text:'Me gusta liderar proyectos y tomar decisiones de forma responsable.', hint:'(Liderazgo)', weights:{'Negocios y Administración':2,'Ingeniería':1,'Educación':1,'Derecho y Ciencias Sociales':1,'Tecnologías de la Información':0,'Salud':1,'Artes y Diseño':0,'Ciencias':0,'Oficios Técnicos':0} },
+      { id:'q13', text:'Soy creativo y busco soluciones originales a los problemas.', hint:'(Creatividad)', weights:{'Artes y Diseño':2,'Ingeniería':1,'Tecnologías de la Información':1,'Negocios y Administración':1,'Ciencias':0,'Educación':0,'Salud':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':1} }
+    ]
+  },
+  {
+    title:'Preferencias laborales',
+    desc:'Elige cuánto prefieres cada entorno o modalidad de trabajo.',
+    questions:[
+      { id:'q14', text:'Prefiero un trabajo con estructura clara, horarios definidos y estabilidad.', hint:'(Estabilidad laboral)', weights:{'Negocios y Administración':1,'Salud':1,'Educación':1,'Ingeniería':1,'Derecho y Ciencias Sociales':1,'Oficios Técnicos':1,'Tecnologías de la Información':0,'Artes y Diseño':0,'Ciencias':0} },
+      { id:'q15', text:'Me interesa trabajar en un ambiente creativo, con libertad para proponer ideas.', hint:'(Ambiente creativo)', weights:{'Artes y Diseño':2,'Negocios y Administración':1,'Tecnologías de la Información':1,'Ingeniería':1,'Educación':0,'Salud':0,'Ciencias':0,'Derecho y Ciencias Sociales':0,'Oficios Técnicos':0} },
+      { id:'q16', text:'Me motiva la posibilidad de influir socialmente y ayudar a otras personas (impacto social).', hint:'(Impacto social)', weights:{'Salud':2,'Educación':2,'Derecho y Ciencias Sociales':1,'Trabajo Social':0,'Negocios y Administración':0,'Ingeniería':0,'Ciencias':0,'Artes y Diseño':0,'Tecnologías de la Información':0} }
+    ]
+  }
+];
+
+/* ===========================
+   Variables y estado
+   =========================== */
+let answers = {}; // map question id -> numeric (1..5)
+let flatQuestions = []; // list of all questions with section reference
+let currentIndex = 0;
+
+/* ===========================
+   Inicialización
+   =========================== */
+
+function buildFlatQuestions(){
+  flatQuestions = [];
+  SECTIONS.forEach((s,si)=>{
+    s.questions.forEach((q,qi)=>{
+      flatQuestions.push({
+        ...q,
+        sectionIndex: si,
+        sectionTitle: s.title,
+        sectionDesc: s.desc
+      });
+    });
+  });
+}
+buildFlatQuestions();
+
+function startTest(){
+  // reset state
+  answers = {};
+  currentIndex = 0;
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('test').style.display = 'block';
+  renderQuestion();
+  updateProgress();
+  document.getElementById('history').scrollIntoView({behavior:'smooth'});
+}
+
+/* render pregunta actual */
+function renderQuestion(){
+  const q = flatQuestions[currentIndex];
+  document.getElementById('sectionTitle').textContent = q.sectionTitle;
+  document.getElementById('sectionDesc').textContent = q.sectionDesc;
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('qHint').textContent = q.hint || '';
+  document.getElementById('qIndex').textContent = currentIndex+1;
+  document.getElementById('qTotal').textContent = flatQuestions.length;
+
+  const optionsArea = document.getElementById('optionsArea');
+  optionsArea.innerHTML = '';
+
+  // options scale 1..5 with text
+  const optionLabels = [
+    'Nada / Muy en desacuerdo',
+    'Poco / En desacuerdo',
+    'Regular / Ni de acuerdo ni en desacuerdo',
+    'Bastante / De acuerdo',
+    'Mucho / Muy de acuerdo'
+  ];
+
+  for(let i=1;i<=5;i++){
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.dataset.value = i;
+    if(answers[q.id] === i) div.style.outline = '3px solid rgba(11,99,209,0.12)';
+    div.innerHTML = `<div style="min-width:22px;text-align:center;font-weight:700">${i}</div><div><div style="font-weight:600">${optionLabels[i-1]}</div><div class="small muted">${i===1? 'Muy poco' : i===3? 'Indiferente' : i===5? 'Totalmente' : ''}</div></div>`;
+    div.addEventListener('click', ()=>{ selectOption(q.id, i); // paint selection
+      Array.from(optionsArea.children).forEach(c=>c.style.outline='none');
+      div.style.outline = '3px solid rgba(11,99,209,0.12)';
+    });
+    optionsArea.appendChild(div);
+  }
+
+  // show/hide prev button
+  document.getElementById('btnPrev').style.display = currentIndex>0 ? 'inline-block' : 'none';
+  document.getElementById('btnNext').textContent = (currentIndex === flatQuestions.length-1) ? 'Ver resultados' : 'Siguiente';
+}
+
+/* seleccionar opción */
+function selectOption(qid, val){
+  answers[qid] = val;
+}
+
+/* navegar siguiente */
+function nextQuestion(){
+  // require answer
+  const q = flatQuestions[currentIndex];
+  if(typeof answers[q.id] === 'undefined'){
+    alert('Selecciona una opción antes de continuar.');
+    return;
+  }
+  if(currentIndex < flatQuestions.length-1){
+    currentIndex++;
+    renderQuestion();
+    updateProgress();
+  } else {
+    // finalizar
+    finishTest();
+  }
+}
+
+/* navegar anterior */
+function prevQuestion(){
+  if(currentIndex>0) currentIndex--;
+  renderQuestion();
+  updateProgress();
+}
+
+/* actualizar barra progreso */
+function updateProgress(){
+  const percent = Math.round((Object.keys(answers).length / flatQuestions.length) * 100);
+  document.getElementById('progBar').style.width = percent + '%';
+}
+
+/* ===========================
+   Algoritmo de puntuación
+   =========================== */
+
+/*
+  Strategy:
+  - Accumulate scores per AREA using question weights.
+  - For each answered question: for each area weight w, add (selectedValue * w).
+  - After summing, normalize by max possible to create relative scores 0..100.
+  - Order areas by descending score; select top 3 areas.
+  - For professions, pick 1-2 sample professions from those areas in catalog.
+  - Build justification by listing top contributing questions (those with larger weight*value).
+*/
+
+function finishTest(){
+  // compute raw scores
+  const raw = {}; // area -> number
+  AREAS.forEach(a=>raw[a]=0);
+
+  // iterate answers
+  for(const qid in answers){
+    const val = answers[qid];
+    // find question
+    const q = flatQuestions.find(x=>x.id===qid);
+    if(!q || !q.weights) continue;
+    // for each weight in q.weights, map keys to areas; note some keys in q.weights might be not in AREAS (e.g., 'Trabajo Social')
+    for(const k in q.weights){
+      // map k to known area if possible (simple heuristics)
+      const weight = Number(q.weights[k]) || 0;
+      if(weight===0) continue;
+      const areaKey = mapKeyToArea(k);
+      if(!areaKey) continue;
+      raw[areaKey] = (raw[areaKey]||0) + (val * weight);
+    }
+  }
+
+  // compute max possible for normalization
+  const maxPerQuestion = 5; // max value per question
+  // compute theoretical max per area = sum over all questions of (maxPerQuestion * weight(question,area))
+  const maxPossible = {};
+  AREAS.forEach(a=>maxPossible[a]=0);
+  flatQuestions.forEach(q=>{
+    if(!q.weights) return;
+    for(const k in q.weights){
+      const weight = Number(q.weights[k]) || 0;
+      const areaKey = mapKeyToArea(k);
+      if(!areaKey) continue;
+      maxPossible[areaKey] += (maxPerQuestion * weight);
+    }
+  });
+
+  // normalized percent scores
+  const percents = {};
+  AREAS.forEach(a=>{
+    const num = raw[a] || 0;
+    const maxv = maxPossible[a] || 1;
+    percents[a] = Math.round((num / maxv) * 100);
+  });
+
+  // sort areas
+  const sortedAreas = Object.keys(percents).sort((x,y)=>percents[y]-percents[x]);
+
+  // top areas
+  const topAreas = sortedAreas.slice(0,3);
+
+  // select recommended careers from catalog by top areas (take up to 2 each)
+  const recommended = [];
+  topAreas.forEach(area=>{
+    const options = CAREER_CATALOG[area] || [];
+    for(let i=0;i<Math.min(2, options.length); i++){
+      recommended.push({ area, ...options[i], score: percents[area] });
+    }
+  });
+
+  // justification: find top contributing Qs by impact = val * weight for areas (sum across top areas)
+  const contributions = [];
+  for(const q of flatQuestions){
+    const val = answers[q.id] || 0;
+    let impact = 0;
+    for(const k in q.weights){
+      const weight = Number(q.weights[k]) || 0;
+      const areaKey = mapKeyToArea(k);
+      if(topAreas.includes(areaKey)){
+        impact += val * weight;
+      }
+    }
+    contributions.push({ qid:q.id, text:q.text, impact });
+  }
+  contributions.sort((a,b)=>b.impact - a.impact);
+  const topContrib = contributions.slice(0,4).filter(c=>c.impact>0);
+
+  // render results
+  renderResults(percents, recommended, topContrib);
+}
+
+/* mapKeyToArea: heurística para vincular strings de weights a AREAS */
+function mapKeyToArea(key){
+  key = String(key).toLowerCase();
+  // direct matches
+  for(const a of AREAS){
+    if(a.toLowerCase() === key) return a;
+  }
+  // some synonyms
+  if(key.includes('salud')) return 'Salud';
+  if(key.includes('ingenier')) return 'Ingeniería';
+  if(key.includes('arte') || key.includes('diseñ')) return 'Artes y Diseño';
+  if(key.includes('ciencia') || key.includes('fís') || key.includes('bio')) return 'Ciencias';
+  if(key.includes('tecnolog') || key.includes('inform') || key.includes('software')) return 'Tecnologías de la Información';
+  if(key.includes('educ') || key.includes('docent') || key.includes('profesor')) return 'Educación';
+  if(key.includes('negocio') || key.includes('admin') || key.includes('marketing')) return 'Negocios y Administración';
+  if(key.includes('derech') || key.includes('social')) return 'Derecho y Ciencias Sociales';
+  if(key.includes('oficio') || key.includes('técnic') || key.includes('mecánic') || key.includes('electric')) return 'Oficios Técnicos';
+  // fallback: if contains word similar to area start
+  for(const a of AREAS){
+    if(key.includes(a.split(' ')[0].toLowerCase())) return a;
+  }
+  return null;
+}
+
+/* ===========================
+   Renderizar resultados en UI
+   =========================== */
+
+function renderResults(percents, recommended, topContrib){
+  // area scores
+  const scoresArea = document.getElementById('scoresArea');
+  scoresArea.innerHTML = '';
+  const sortable = Object.keys(percents).map(k=>({k, v:percents[k]})).sort((a,b)=>b.v-a.v);
+  sortable.forEach(s=>{
+    const barPerc = Math.max(3, s.v);
+    const div = document.createElement('div');
+    div.style.marginBottom = '8px';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between"><strong>${s.k}</strong><span class="small muted">${s.v}%</span></div>
+      <div style="height:10px;background:#eef6ff;border-radius:99px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${barPerc}%;background:linear-gradient(90deg,var(--accent),var(--accent-2))"></div></div>`;
+    scoresArea.appendChild(div);
+  });
+
+  // justification area
+  const just = document.getElementById('justificationArea');
+  just.innerHTML = '';
+  const ul = document.createElement('div');
+  ul.innerHTML = `<div style="margin-bottom:8px"><strong>Principales motivos:</strong></div>`;
+  topContrib.forEach(c=>{
+    const p = document.createElement('div');
+    p.style.marginBottom = '8px';
+    p.innerHTML = `<div style="font-weight:700">${c.text}</div><div class="small muted">Impacto: ${Math.round(c.impact)}</div>`;
+    ul.appendChild(p);
+  });
+  // short recommendation summary
+  const summary = document.createElement('div');
+  summary.style.marginTop = '8px';
+  const topAreasList = sortable.slice(0,3).map(s=>s.k + ' ('+s.v+'%)').join(', ');
+  summary.innerHTML = `<div style="margin-top:8px"><strong>Resumen:</strong> Las áreas con mayor afinidad son: ${topAreasList}. Por ello se recomiendan profesiones relacionadas con esas áreas.</div>`;
+  just.appendChild(ul);
+  just.appendChild(summary);
+
+  // recommended careers
+  const rec = document.getElementById('recommended');
+  rec.innerHTML = '';
+  if(recommended.length===0){
+    rec.innerHTML = '<div class="small muted">No se han identificado recomendaciones con los datos proporcionados.</div>';
+  } else {
+    recommended.forEach(r=>{
+      const el = document.createElement('div');
+      el.className = 'career';
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><h4 style="margin:0">${r.title}</h4><div class="small muted" style="margin-top:6px">${r.desc}</div></div><div style="text-align:right"><div class="badge">${r.area}</div><div class="small muted" style="margin-top:6px">Afinidad: ${r.score}%</div></div></div>
+        <div style="margin-top:8px"><strong>Sugerencias de estudio:</strong> ${ (r.studies||[]).slice(0,3).join(', ') }</div>`;
+      rec.appendChild(el);
+    });
+  }
+
+  // studySuggestions: aggregate study options from recommended
+  const study = document.getElementById('studySuggestions');
+  study.innerHTML = '';
+  const allStudies = new Set();
+  recommended.forEach(r => (r.studies||[]).forEach(s=>allStudies.add(s)));
+  if(allStudies.size===0){
+    study.innerHTML = '<div class="small muted">No hay sugerencias académicas específicas.</div>';
+  } else {
+    study.innerHTML = '<ul style="margin:0 0 0 16px; padding:0;">' + Array.from(allStudies).map(s=>`<li>${s}</li>`).join('') + '</ul>';
+  }
+
+  // show results
+  document.getElementById('test').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+
+/* ===========================
+   Guardar / historial
+   =========================== */
+
+function saveResult(){
+  const now = new Date().toLocaleString();
+  const data = {
+    date: now,
+    answers: {...answers}
+  };
+  const list = JSON.parse(localStorage.getItem('voca_history')||'[]');
+  list.push(data);
+  localStorage.setItem('voca_history', JSON.stringify(list));
+  alert('Resultado guardado en el historial local del navegador.');
+  renderHistory();
+}
+
+function renderHistory(){
+  const list = JSON.parse(localStorage.getItem('voca_history')||'[]');
+  const area = document.getElementById('historyArea');
+  if(!list || list.length===0){ area.textContent = 'No hay resultados guardados.'; return; }
+  area.innerHTML = '<ul style="margin:0 0 0 16px;padding:0;">' + list.slice().reverse().map((l,i)=>`<li style="margin-bottom:6px"><strong>${l.date}</strong> — respuestas: ${Object.keys(l.answers).length} preguntas <button class="ghost" style="margin-left:8px" onclick="loadHistory(${list.length-1-i})">Cargar</button></li>`).join('') + '</ul>';
+}
+renderHistory();
+
+function loadHistory(idx){
+  const list = JSON.parse(localStorage.getItem('voca_history')||'[]');
+  const item = list[idx];
+  if(!item){ alert('No encontrado.'); return; }
+  answers = {...item.answers};
+  // compute and show results using saved answers
+  finishTest();
+}
+
+/* ===========================
+   Utilities / Demo
+   =========================== */
+
+function restart(){
+  if(!confirm('¿Deseas reiniciar el test desde el principio?')) return;
+  answers = {};
+  currentIndex = 0;
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('test').style.display = 'block';
+  renderQuestion();
+  updateProgress();
+  document.getElementById('test').scrollIntoView({behavior:'smooth'});
+}
+
+function loadSample(){
+  // fill example answers with mid-high values biasing toward TI & Ingeniería
+  answers = {};
+  flatQuestions.forEach(q=>{
+    // simple heuristic: if q.weights mention technolog or ingenier => value 4, else 2 or 3
+    const ws = q.weights || {};
+    let v = 3;
+    for(const k in ws){
+      const mapped = mapKeyToArea(k) || '';
+      if(mapped === 'Tecnologías de la Información' || mapped === 'Ingeniería') { v = 4; break; }
+      if(mapped === 'Artes y Diseño') v = 2;
+    }
+    answers[q.id] = v;
+  });
+  currentIndex = 0;
+  updateProgress();
+  alert('Ejemplo cargado. Ahora puedes avanzar hasta ver resultados.');
+  renderQuestion();
+}
+
+/* Accessibility: allow keyboard navigation for options */
+document.addEventListener('keydown', function(e){
+  if(document.getElementById('test').style.display !== 'block') return;
+  const q = flatQuestions[currentIndex];
+  if(!q) return;
+  if(e.key >= '1' && e.key <= '5'){
+    selectOption(q.id, Number(e.key));
+    // update visual
+    const opts = document.getElementById('optionsArea').children;
+    Array.from(opts).forEach(c=>c.style.outline='none');
+    const child = opts[Number(e.key)-1];
+    if(child) child.style.outline='3px solid rgba(11,99,209,0.12)';
+  }
+  if(e.key === 'ArrowRight') nextQuestion();
+  if(e.key === 'ArrowLeft') prevQuestion();
+});
+
+/* Fin del script */
+</script>
+
+</body>
+</html>
